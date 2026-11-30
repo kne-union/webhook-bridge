@@ -1,8 +1,15 @@
 {
   "name": "@kne/webhook-bridge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "内网转发器：从 Polling Endpoint 拉取消息并转发到 HTTP / Kafka REST Proxy / RabbitMQ Management / @kne/fastify-mq",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "require": "./index.js",
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
   "bin": {
     "webhook-bridge": "libs/cli.js"
   },
