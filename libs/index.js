@@ -155,7 +155,7 @@ class Bridge {
     }
     // 提交最后成功的 offset；失败的 offset 会被重新拉取
     const commitUrl = `${this.pollingUrl}/commit`;
-    await this.fetchImpl(commitUrl, {
+    const commitResponse = await this.fetchImpl(commitUrl, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -163,6 +163,14 @@ class Bridge {
       },
       body: JSON.stringify({ consumerId: this.consumerId, offset: lastSuccessOffset })
     });
+    if (!commitResponse.ok) {
+      const error = new Error(`Polling commit 失败: HTTP ${commitResponse.status}`);
+      error.status = commitResponse.status;
+      error.offset = lastSuccessOffset;
+      // 不抛错：at-least-once 下轮会重复拉取；必须 onError 便于排障
+      this.onError(error);
+      return { processed: lastSuccessOffset - batch.offset, committed: lastSuccessOffset, commitFailed: true };
+    }
     return { processed: lastSuccessOffset - batch.offset, committed: lastSuccessOffset };
   }
 

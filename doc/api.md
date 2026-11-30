@@ -36,7 +36,7 @@ Polling 消息转发器。
 |---|---|---|---|
 | `poll` | 无 | `Promise<{ messages, offset }>` | 按 `consumerId` 与 `batchSize` 拉取一批消息 |
 | `forward` | `(message)` | `Promise<boolean>` | 转发单条消息到目标，成功返回 `true` |
-| `tick` | 无 | `Promise<{ processed, committed }>` | 拉取、转发并提交最后成功的 offset |
+| `tick` | 无 | `Promise<{ processed, committed, commitFailed? }>` | 拉取、转发并提交最后成功的 offset；commit 非 2xx 时调用 `onError` 并带 `commitFailed: true` |
 | `start` | 无 | void | 启动定时轮询，重复调用无效 |
 | `stop` | 无 | void | 停止定时轮询 |
 

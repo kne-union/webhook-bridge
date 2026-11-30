@@ -11,6 +11,31 @@ const jsonResponse = (body, ok = true, status = 200) => ({
 });
 
 describe('Webhook Bridge', () => {
+  it('commit 非 2xx 时走 onError 并标记 commitFailed', async () => {
+    const errors = [];
+    const bridge = new Bridge({
+      pollingUrl: 'https://example.com/polling/token',
+      apiKey: 'key',
+      target: { type: 'http', url: 'http://127.0.0.1:8080/hook' },
+      onError: error => errors.push(error),
+      fetch: async url => {
+        if (String(url).includes('/commit')) {
+          return jsonResponse({}, false, 503);
+        }
+        if (String(url).startsWith('https://example.com/polling')) {
+          return jsonResponse({ offset: 0, messages: [{ offset: 1, body: '{}' }] });
+        }
+        return jsonResponse({}, true, 200);
+      }
+    });
+    const result = await bridge.tick();
+    expect(result.commitFailed).to.equal(true);
+    expect(result.committed).to.equal(1);
+    expect(errors).to.have.length(1);
+    expect(errors[0].status).to.equal(503);
+    expect(errors[0].message).to.match(/Polling commit 失败: HTTP 503/);
+  });
+
   it('HTTP 目标：拉取、转发并提交最后成功 offset', async () => {
     const calls = [];
     const bridge = new Bridge({
