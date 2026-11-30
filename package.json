@@ -1,0 +1,55 @@
+{
+  "name": "@kne/webhook-bridge",
+  "version": "1.0.0",
+  "description": "内网转发器：从 Polling Endpoint 拉取消息并转发到 HTTP / Kafka REST Proxy / RabbitMQ Management / @kne/fastify-mq",
+  "main": "index.js",
+  "bin": {
+    "webhook-bridge": "libs/cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "init": "husky",
+    "start": "node libs/cli.js",
+    "build:md": "npx @kne/md-doc",
+    "start:md": "npx @kne/md-doc --watch",
+    "prettier": "prettier --config .prettierrc --write '{libs/**/*,index,test/**/*}.{js,jsx,ts,tsx,json,css,scss}'",
+    "lint-staged": "npx lint-staged",
+    "test": "mocha --exit 'test/**/*.test.js'"
+  },
+  "lint-staged": {
+    "{libs/**/*,index,test/**/*}.{js,jsx,ts,tsx,json,css,scss}": [
+      "prettier --config .prettierrc --write",
+      "git add"
+    ]
+  },
+  "files": [
+    "index.js",
+    "libs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kne-union/webhook-bridge.git"
+  },
+  "keywords": [
+    "webhook",
+    "bridge",
+    "polling",
+    "kafka",
+    "rabbitmq",
+    "fastify-mq"
+  ],
+  "author": "linzp",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kne-union/webhook-bridge/issues"
+  },
+  "homepage": "https://github.com/kne-union/webhook-bridge#readme",
+  "devDependencies": {
+    "chai": "^6.2.2",
+    "husky": "^9.0.11",
+    "mocha": "^11.7.5",
+    "prettier": "^3.2.5"
+  }
+}
